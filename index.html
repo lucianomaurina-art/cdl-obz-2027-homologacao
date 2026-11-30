@@ -263,6 +263,13 @@ function lineState(line){
 function lineComplete(line){return ['done','waived'].includes(lineState(line))}
 function stateText(state){return {pending:'Pendente',done:'Analisada',waived:'Análise dispensada',recheck:'Reavaliar rubrica vinculada'}[state]}
 function renderLines(){
+ for(const button of document.querySelectorAll('[data-review-filter]')){
+  const key=button.dataset.reviewFilter;
+  const count=key==='all'?lines.length:lines.filter(line=>key==='done'?lineComplete(line):key==='pending'?!lineComplete(line):lineState(line)===key).length;
+  const label={all:'Todas',pending:'Pendentes',done:'Concluídas',waived:'Análise dispensada',recheck:'Reavaliar vinculadas'}[key];
+  button.textContent=label+' ('+count+')';
+  button.setAttribute('aria-pressed',String($('analysisFilter').value===key));
+ }
  const host=$('lines');host.replaceChildren();
  for(const line of lines){
   const state=lineState(line);
@@ -638,7 +645,30 @@ function renderActions(){
  }
  if(!host.children.length)host.textContent=admin&&self&&current.status==='submitted'?'Este pacote foi submetido por você. A revisão e aprovação exigem outro administrador para preservar a segregação de alçadas.':'Nenhuma ação disponível para este perfil e situação.'
 }
-async function loadAudit(){const id=current.id;const r=await db.from('obz_audit').select('action,created_at').eq('center_id',id).order('created_at',{ascending:false}).limit(30);if(current?.id!==id)return;const host=$('audit');host.replaceChildren();if(r.error){host.textContent='Histórico indisponível.';return}if(!r.data?.length){host.textContent='Sem alterações registradas.';return}for(const x of r.data){const p=document.createElement('p');p.textContent=new Date(x.created_at).toLocaleString('pt-BR')+' · '+({baseline_import_registered:'Carga inicial registrada (Planilha Mestra OBZ 2027)',manager_assignment:'Responsável atribuído',cbs_projection:'Projeção de CBS registrada',status:'Situação alterada',import:'Rubricas importadas',UPDATE:'Rubrica atualizada'}[x.action]||x.action);host.append(p)}}
+async function loadAudit(){
+ const id=current.id;
+ const result=await db.from('obz_audit').select('action,created_at,old_value,new_value').eq('center_id',id).order('created_at',{ascending:false}).limit(50);
+ if(current?.id!==id)return;
+ const host=$('audit');host.replaceChildren();
+ if(result.error){host.textContent='Histórico indisponível.';return}
+ if(!result.data?.length){host.textContent='Sem alterações registradas.';return}
+ for(const event of result.data){
+  const before=event.old_value||{},after=event.new_value||{};
+  let text={baseline_import_registered:'Carga inicial registrada',manager_assignment:'Responsável atribuído',
+   status:'Situação alterada',import:'Rubricas importadas',UPDATE:'Rubrica atualizada',
+   package_refinement:'Refinamento concluído',cbs_projection:'Projeção de CBS registrada'}[event.action]||event.action;
+  if(event.action==='UPDATE'){
+   if(after.analysis_waived&&!before.analysis_waived)text='Análise dispensada';
+   else if(before.analysis_waived&&!after.analysis_waived)text='Análise retomada';
+   else if(JSON.stringify(before.review_sources||{})!==JSON.stringify(after.review_sources||{}))
+    text=Object.keys(after.review_sources||{}).length?'Reavaliação solicitada por '+Object.values(after.review_sources).join(', '):'Rubrica reavaliada';
+   if(after.description)text+=' · '+after.description;
+  }
+  const paragraph=document.createElement('p');
+  paragraph.textContent=new Date(event.created_at).toLocaleString('pt-BR')+' · '+text;
+  host.append(paragraph);
+ }
+}
 let refinementRecords=[], refinementCycle=0, submittedRefinement=null;
 let refinementsReady=false, refinementSaving=false;
 const latestRefinement=()=>refinementRecords.at(-1);
@@ -1032,4 +1062,5 @@ function renderCbs(){
 
 boot();
 </script></body></html>
+
 
