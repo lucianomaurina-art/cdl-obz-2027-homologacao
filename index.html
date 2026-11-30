@@ -82,7 +82,7 @@ tr.needs-review{background:#fff2e8}tr.needs-review td:first-child{border-left:4p
 <button type="button" class="review-badge review-done" data-review-filter="done">Concluídas</button>
 <button type="button" class="review-badge review-waived" data-review-filter="waived">Análise dispensada</button>
 <button type="button" class="review-badge review-recheck" data-review-filter="recheck">Reavaliar vinculadas</button>
-<button type="button" class="action secondary" data-review-filter="all">Todas</button></div><div class="tablewrap"><table><thead><tr><th>Rubrica</th><th>Tipo</th><th class="num">Valor anual</th><th>Situação da análise</th><th>Ação</th></tr></thead><tbody id="lines"></tbody></table></div></div><div id="editor" class="card hidden"><h2>Justificativa e alternativas da rubrica</h2><p id="lineTitle" class="muted"></p><form id="editForm"><label>Descrição da rubrica<input id="rubricDescription" maxlength="500" required></label><p id="reviewWarning" class="review-reason"></p><details><summary>Vínculos e regra de cálculo</summary><p class="muted">Marque as receitas e despesas que determinam este valor. Alterações nesses itens sinalizam esta rubrica para reavaliação.</p><p id="rubricInfluences" class="muted"></p><div id="reviewDependencies" class="review-links"></div><label>Como esta rubrica é calculada<textarea id="calculationRule" maxlength="4000" rows="4" placeholder="Informe a base, a fórmula, os percentuais e as premissas."></textarea></label><button id="saveRubricConfig" type="button" class="action secondary">Salvar vínculos e cálculo</button></details><div id="compositionNote"></div><h3>Valores mensais da rubrica</h3><p class="muted">Ao salvar, os valores passam a compor a proposta do pacote no OBZ. A atualização da Planilha Mestra é feita à parte.</p><div id="months" class="monthly"></div><p id="rubricAnnualPreview" aria-live="polite"></p><p class="muted">Na análise OBZ, explique por que o recurso precisa existir em 2027, qual atividade ou entrega sustenta, como o valor foi estimado e o impacto de não disponibilizá-lo. Sempre que possível, relacione o gasto ao RK confirmado do pacote.</p><div id="reuseAnalysis"></div><label>Justificativa técnica e operacional<textarea id="justification" maxlength="4000" required placeholder="Necessidade do recurso, volume/critério de cálculo, entrega esperada, risco da não execução e relação com o objetivo/RK"></textarea></label><label>Alternativa proposta / impacto<textarea id="alternative" maxlength="4000" placeholder="Manter, renegociar, reduzir, compartilhar, substituir ou não executar; economia e impactos esperados"></textarea></label><button id="save" class="action">Salvar análise</button></form></div>
+<button type="button" class="action secondary" data-review-filter="all">Todas</button></div><div class="tablewrap"><table><thead><tr><th>Rubrica</th><th>Tipo</th><th class="num">Valor anual</th><th>Situação da análise</th><th>Ação</th></tr></thead><tbody id="lines"></tbody></table></div></div><div id="editor" class="card hidden"><h2>Justificativa e alternativas da rubrica</h2><p id="lineTitle" class="muted"></p><form id="editForm"><label>Descrição da rubrica<input id="rubricDescription" maxlength="500" required></label><p id="reviewWarning" class="review-reason"></p><details class="hidden"><summary>Vínculos e regra de cálculo</summary><p class="muted">Marque as receitas e despesas que determinam este valor. Alterações nesses itens sinalizam esta rubrica para reavaliação.</p><p id="rubricInfluences" class="muted"></p><div id="reviewDependencies" class="review-links"></div><label>Como esta rubrica é calculada<textarea id="calculationRule" maxlength="4000" rows="4" placeholder="Informe a base, a fórmula, os percentuais e as premissas."></textarea></label><button id="saveRubricConfig" type="button" class="action secondary">Salvar vínculos e cálculo</button></details><div id="compositionNote"></div><h3>Valores mensais da rubrica</h3><p class="muted">Ao salvar, os valores passam a compor a proposta do pacote no OBZ. A atualização da Planilha Mestra é feita à parte.</p><div id="months" class="monthly"></div><p id="rubricAnnualPreview" aria-live="polite"></p><p class="muted">Na análise OBZ, explique por que o recurso precisa existir em 2027, qual atividade ou entrega sustenta, como o valor foi estimado e o impacto de não disponibilizá-lo. Sempre que possível, relacione o gasto ao RK confirmado do pacote.</p><div id="reuseAnalysis"></div><label>Justificativa técnica e operacional<textarea id="justification" maxlength="4000" required placeholder="Necessidade do recurso, volume/critério de cálculo, entrega esperada, risco da não execução e relação com o objetivo/RK"></textarea></label><label>Alternativa proposta / impacto<textarea id="alternative" maxlength="4000" placeholder="Manter, renegociar, reduzir, compartilhar, substituir ou não executar; economia e impactos esperados"></textarea></label><button id="save" class="action">Salvar análise</button></form></div>
 <div id="packageConclusionCard" class="card hidden"><div class="sectionHead"><h2>Conclusão do refinamento</h2><span id="refinementCount" class="pill">0 refinamentos</span></div>
 <label for="packageConclusion">Conclusão do gestor</label>
 <textarea id="packageConclusion" maxlength="6000" rows="5" placeholder="Descreva os principais ajustes, a economia estimada e as ideias que agregam valor ao pacote."></textarea>
@@ -252,7 +252,7 @@ refinementsReady=false;
 lines=[];
 if(!sameCenter){refinementRecords=[];cbsRecord=null;$('cbsProjection').open=false;$('cbsProjection').classList.add('hidden');strategyReady=false;$('packageConclusion').value=''}
 renderRefinements();renderReadiness();renderActions();
-const r=await db.from('obz_lines').select('id,description,category,months,justification,alternative,composition_note,source_key,updated_at,analysis_waived,review_sources,depends_on,rubric_number,calculation_rule').eq('center_id',id).order('rubric_number');if(current?.id!==id)return;if(r.error)return notice('Erro ao carregar rubricas: '+r.error.message,true);lines=r.data||[];const revenue=lines.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=lines.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('empty').classList.toggle('hidden',lines.length>0);for(const [k,v] of Object.entries({revenue,expense,balance:revenue-expense}))$(k).textContent=lines.length?br(v):'—';$('lineCount').textContent=lines.length+' rubricas';const reviewed=lines.filter(x=>lineComplete(x)).length;const pending=lines.length-reviewed;$('analysisProgress').textContent=reviewed+' de '+lines.length+' concluídas';$('analysisMeter').style.width=(lines.length?100*reviewed/lines.length:0)+'%';$('analysisSummary').textContent=pending?pending+' rubrica(s) pendente(s) de análise ou reavaliação.':'Todas as rubricas estão analisadas ou dispensadas.';$('nextPending').disabled=!pending;$('status').textContent=statusLabel(current.status);renderLines();renderWorkflow();renderActions();await Promise.all([loadAudit(),loadStrategyForCenter(),loadRefinements(id,sameCenter)]);if(current?.id!==id)return;renderRefinements();renderReadiness();renderActions();notice(lines.length?'Pacote carregado.':'Pacote aguardando importação validada de rubricas.')}
+const r=await db.from('obz_lines').select('id,description,category,months,justification,alternative,composition_note,source_key,updated_at,analysis_waived,review_sources,depends_on,rubric_number,calculation_rule,calculation_enabled,calculation_rate,calculation_divisor').eq('center_id',id).order('rubric_number');if(current?.id!==id)return;if(r.error)return notice('Erro ao carregar rubricas: '+r.error.message,true);lines=r.data||[];const revenue=lines.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=lines.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('empty').classList.toggle('hidden',lines.length>0);for(const [k,v] of Object.entries({revenue,expense,balance:revenue-expense}))$(k).textContent=lines.length?br(v):'—';$('lineCount').textContent=lines.length+' rubricas';const reviewed=lines.filter(x=>lineComplete(x)).length;const pending=lines.length-reviewed;$('analysisProgress').textContent=reviewed+' de '+lines.length+' concluídas';$('analysisMeter').style.width=(lines.length?100*reviewed/lines.length:0)+'%';$('analysisSummary').textContent=pending?pending+' rubrica(s) pendente(s) de análise ou reavaliação.':'Todas as rubricas estão analisadas ou dispensadas.';$('nextPending').disabled=!pending;$('status').textContent=statusLabel(current.status);renderLines();renderWorkflow();renderActions();await Promise.all([loadAudit(),loadStrategyForCenter(),loadRefinements(id,sameCenter)]);if(current?.id!==id)return;renderRefinements();renderReadiness();renderActions();notice(lines.length?'Pacote carregado.':'Pacote aguardando importação validada de rubricas.')}
 async function loadConsolidated(){if(!centers.length){$('liveSummary').classList.add('hidden');return}const [r,linkResult,proposalResult]=await Promise.all([db.from('obz_lines').select('center_id,category,months,source_key,justification,analysis_waived,review_sources').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_links').select('center_id,objective_code,kr_code,portfolio_key').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_proposals').select('center_id').in('center_id',centers.map(x=>x.id))]);if(r.error){$('liveSummary').classList.add('hidden');notice('Consolidação indisponível: '+r.error.message,true);return}const rows=r.data||[];dashboardRows=rows;renderExecutiveChart();const loaded=new Set(rows.map(x=>x.center_id)),strategicLinks=linkResult.error?[]:linkResult.data||[],strategicCenters=new Set(strategicLinks.map(x=>x.center_id));$('strategyExecutive').classList.toggle('hidden',!!linkResult.error);if(!linkResult.error){$('strategyCoverage').textContent=strategicCenters.size+' de '+centers.length+' pacotes vinculados';$('strategyCoverageDetail').textContent='Propostas preparadas: '+(proposalResult.error?'indisponível':(proposalResult.data||[]).length)+' de '+centers.length+' · Vínculos já confirmados: '+strategicCenters.size+' pacotes · Objetivos: '+strategicLinks.filter(x=>x.objective_code).length+' · RKs: '+strategicLinks.filter(x=>x.kr_code).length+' · Metas do portfólio: '+strategicLinks.filter(x=>x.portfolio_key).length;}const overview=$('packageOverview');overview.replaceChildren();for(const c of centers){const subset=rows.filter(x=>x.center_id===c.id),done=subset.filter(x=>lineComplete(x)).length,p=document.createElement('p');p.textContent=c.name+' · '+statusLabel(c.status)+' · '+done+'/'+subset.length+' justificadas · '+strategicLinks.filter(x=>x.center_id===c.id).length+' vínculos estratégicos';overview.append(p)}const revenue=rows.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=rows.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('liveSummary').classList.remove('hidden');$('loadedCount').textContent=loaded.size+' de '+centers.length+' pacotes com rubricas';$('liveRevenue').textContent=br(revenue);$('liveExpense').textContent=br(expense);$('liveBalance').textContent=br(revenue-expense);const diffRev=revenue-reference.revenue,diffExp=expense-reference.expense,diffResult=(revenue-expense)-(reference.revenue-reference.expense),v=$('consolidationVariance');v.classList.toggle('hidden',loaded.size!==centers.length);if(loaded.size===centers.length){const transfer=rows.filter(x=>x.source_key==='OBZ2027:CERTIFICACAO_DIGITAL:96').reduce((a,x)=>a+annual(x),0);const adjustedRevenue=revenue-transfer;v.textContent='Ponte de conciliação: receitas dos pacotes '+br(revenue)+' menos repasse interno da Certificação Digital (linha 96) '+br(transfer)+' = receita consolidada '+br(adjustedRevenue)+'. Diferença residual da receita: '+br(adjustedRevenue-reference.revenue)+'. Despesas: diferença de '+br(diffExp)+' entre a soma dos pacotes e o consolidado, cuja fórmula usa base histórica e ajustes tributários. Resultado dos centros difere em '+br(diffResult)+'. Nenhuma rubrica foi alterada.'}}
 document.querySelectorAll('[data-review-filter]').forEach(button=>button.onclick=()=>{$('analysisFilter').value=button.dataset.reviewFilter;renderLines()});
 function orderedRubrics(items){
@@ -294,7 +294,7 @@ function renderLines(){
   }
   row.children[2].className=line.category==='revenue'?'amount-revenue':'amount-expense';
   const info=document.createElement('button');info.type='button';info.className='action secondary';
-  info.textContent='ⓘ';info.title=line.calculation_rule||'Regra de cálculo ainda não cadastrada pelo administrador.';
+  info.textContent='ⓘ';info.title=(line.calculation_enabled?'Soma das origens × '+line.calculation_rate+'% ÷ '+line.calculation_divisor+'. ':'')+(line.calculation_rule||'Regra de cálculo ainda não cadastrada pelo administrador.');
   info.setAttribute('aria-label','Como é calculada a rubrica #'+line.rubric_number);
   info.onclick=()=>alert(info.title);
   row.children[0].append(document.createTextNode(' '),info);
@@ -320,6 +320,10 @@ function renderLines(){
   const edit=document.createElement('button');edit.className='action secondary';
   edit.textContent=state==='recheck'?'Reavaliar':'Analisar';edit.onclick=()=>editLine(line);
   actions.append(edit,rubricNoteButton(line));
+  if(profile.role==='admin'){
+   const config=document.createElement('button');config.type='button';config.className='action secondary';
+   config.textContent='Vínculos';config.onclick=()=>openCalculation(line);actions.append(config);
+  }
   if(['draft','changes_requested'].includes(current?.status)&&(profile?.role==='admin'||canRefine())){
    const waive=document.createElement('button');waive.className='action secondary';
    waive.textContent='Dispensar análise';
@@ -574,7 +578,7 @@ function editLine(rubric){
   input.value=rubric.months?.[index]??'';
   input.dataset.month=index;
   input.required=true;
-  input.readOnly=!editable;input.className=rubric.category==='revenue'?'amount-revenue':'amount-expense';
+  input.readOnly=!editable||rubric.calculation_enabled;input.className=rubric.category==='revenue'?'amount-revenue':'amount-expense';
   label.append(input);
   holder.append(label);
  }
@@ -723,7 +727,7 @@ const conclusionDirty=()=>canRefine()&&conclusionText()!==(latestRefinement()?.n
 window.addEventListener('beforeunload',event=>{
  if(conclusionDirty()&&!refinementSaving){event.preventDefault();event.returnValue=''}
 });
-const rubricFields=['description','category','months','justification','alternative','composition_note','source_key','analysis_waived','review_sources','depends_on','rubric_number','calculation_rule'];
+const rubricFields=['description','category','months','justification','alternative','composition_note','source_key','analysis_waived','review_sources','depends_on','rubric_number','calculation_rule','calculation_enabled','calculation_rate','calculation_divisor'];
 
 function rubricChanged(before,after){
  return !before||!after||rubricFields.some(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null));
@@ -1105,8 +1109,67 @@ function renderCbs(){
  refresh();
 }
 
+
+function openCalculation(rubric){
+ const old=document.getElementById('calculationDialog');old?.remove();
+ const dialog=document.createElement('dialog');dialog.id='calculationDialog';
+ dialog.style.cssText='width:min(760px,95vw);max-height:90vh;overflow:auto;border:1px solid #d4e0ed;border-radius:14px;padding:24px';
+ const title=document.createElement('h2');title.textContent='Vínculos · #'+rubric.rubric_number+' — '+rubric.description;
+ const direction=document.createElement('p');direction.textContent='Esta é a rubrica que recebe o cálculo. Selecione as origens que compõem sua base dentro deste pacote.';
+ dialog.append(title,direction);
+ const editable=['draft','changes_requested'].includes(current.status);
+ const choices=document.createElement('div');choices.className='review-links';
+ for(const origin of orderedRubrics(lines).filter(item=>item.id!==rubric.id)){
+  const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=origin.id;
+  box.checked=(rubric.depends_on||[]).includes(origin.id);box.disabled=!editable;
+  label.append(box,document.createTextNode('#'+origin.rubric_number+' — '+origin.description));choices.append(label);
+ }
+ dialog.append(choices);
+ const autoLabel=document.createElement('label'),auto=document.createElement('input');
+ auto.type='checkbox';auto.checked=!!rubric.calculation_enabled;auto.disabled=!editable;auto.style.width='auto';
+ autoLabel.append(auto,document.createTextNode(' Recalcular automaticamente ao salvar as origens'));
+ dialog.append(autoLabel);
+ const makeNumber=(text,value)=>{
+  const label=document.createElement('label');label.textContent=text;
+  const input=document.createElement('input');input.type='number';input.step='any';input.value=value;input.disabled=!editable;label.append(input);dialog.append(label);return input;
+ };
+ const rate=makeNumber('Percentual aplicado (%)',rubric.calculation_rate??100);
+ const divisor=makeNumber('Dividir por',rubric.calculation_divisor??1);
+ const hint=document.createElement('p');hint.className='muted';
+ hint.textContent='Cálculo mensal = soma dos valores das origens × percentual ÷ 100 ÷ divisor. Exemplo de provisão: percentual 100 e divisor 12. Para apenas alertar a revisão, desmarque o cálculo automático.';
+ dialog.append(hint);
+ const ruleLabel=document.createElement('label');ruleLabel.textContent='Explicação para o balão de cálculo';
+ const rule=document.createElement('textarea');rule.maxLength=4000;rule.value=rubric.calculation_rule||'';rule.readOnly=!editable;ruleLabel.append(rule);dialog.append(ruleLabel);
+ const preview=document.createElement('p');preview.setAttribute('role','status');
+ const refresh=()=>{
+  const sources=[...choices.querySelectorAll('input:checked')].map(box=>lines.find(line=>line.id===box.value));
+  const annualBase=sources.reduce((sum,line)=>sum+annual(line),0);
+  preview.textContent=auto.checked&&rate.value!==''&&divisor.valueAsNumber>0
+   ?'Prévia anual · '+br(months.reduce((sum,_,i)=>sum+Math.round(sources.reduce((base,line)=>base+Number(line.months[i]||0),0)*rate.valueAsNumber/divisor.valueAsNumber)/100,0))
+   :'Vínculo para alerta de reavaliação. Base anual selecionada · '+br(annualBase);
+ };
+ choices.onchange=refresh;auto.onchange=refresh;rate.oninput=refresh;divisor.oninput=refresh;refresh();dialog.append(preview);
+ const feedback=document.createElement('p');feedback.setAttribute('role','status');dialog.append(feedback);
+ const save=document.createElement('button');save.type='button';save.className='action';save.textContent='Salvar vínculos e recalcular';save.disabled=!editable;
+ save.onclick=async()=>{
+  const id=current.id;
+  if(rate.value===''||divisor.value===''||!Number.isFinite(rate.valueAsNumber)||!Number.isFinite(divisor.valueAsNumber)||divisor.valueAsNumber<=0){feedback.textContent='Informe percentual e divisor válidos.';return}
+  save.disabled=true;
+  try{
+   const result=await db.rpc('obz_configure_calculation',{p_line:rubric.id,p_dependencies:[...choices.querySelectorAll('input:checked')].map(box=>box.value),
+    p_rule:rule.value,p_enabled:auto.checked,p_rate:rate.valueAsNumber,p_divisor:divisor.valueAsNumber,p_previous_updated_at:rubric.updated_at});
+   if(result.error)throw result.error;
+   dialog.close();dialog.remove();
+   if(current?.id===id){await chooseCenter();notice('Vínculos e cálculo atualizados.')}
+  }catch(error){feedback.textContent=error.message;save.disabled=false}
+ };
+ const close=document.createElement('button');close.type='button';close.className='action secondary';close.textContent='Fechar';close.onclick=()=>{dialog.close();dialog.remove()};
+ dialog.append(save,close);document.body.append(dialog);dialog.showModal();
+}
+
 boot();
 </script></body></html>
+
 
 
 
