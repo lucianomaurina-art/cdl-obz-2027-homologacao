@@ -31,6 +31,12 @@
 .refinement-text{white-space:pre-wrap;overflow-wrap:anywhere}.reuse-picker{margin-top:8px}
 .cbs-rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px);gap:12px;align-items:center;border-bottom:1px solid #e3ebf3;padding:6px 0}
 .cbs-rate input[type=checkbox]{width:auto;margin-right:4px}.cbs-supplier{margin:12px 0;padding:12px;background:#f4f8fb;border-radius:8px}
+.review-badge{display:inline-block;border-radius:20px;padding:5px 9px;font-weight:700;font-size:12px}
+.review-pending{background:#fff2dc;color:#855100}.review-done{background:#def5e8;color:#19643d}
+.review-waived{background:#e9e8fa;color:#514497}.review-recheck{background:#ffe1d7;color:#8b2c0e}
+tr.needs-review{background:#fff2e8}tr.needs-review td:first-child{border-left:4px solid #db6b21}
+.review-reason{display:block;color:#8b2c0e;font-size:12px;margin-top:6px}.review-links label{display:flex;gap:8px;align-items:center}.review-links input{width:auto}
+.review-link{border:0;background:transparent;text-decoration:underline;color:inherit;padding:0;font-weight:inherit}
 </style></head><body><header><div><strong>CDL Novo Hamburgo <span style="opacity:.55">/</span> OBZ 2027</strong><small>Gestão Orçamentária · Orçamento Base Zero</small></div><div class="right"><span class="pill">HOMOLOGAÇÃO</span><span id="who" class="user"></span><button id="logout" class="action secondary hidden">Sair</button></div></header>
 <div id="login" class="auth card"><div class="eyebrow">Acesso restrito</div><h2>Entrar na plataforma</h2><p class="muted">Utilize seu acesso da Plataforma de Demandas CDL.</p><form id="loginForm"><label>E-mail<input type="email" name="email" autocomplete="username" required></label><label>Senha<input type="password" name="password" autocomplete="current-password" required></label><button class="action" style="width:100%">Entrar</button></form></div>
 <div id="workspace" class="shell hidden"><aside><div class="asideTitle">PLANEJAMENTO 2027</div><button class="nav active" data-tab="painel">Painel executivo</button><button class="nav" data-tab="pacotes">Pacotes de decisão</button><button class="nav" data-tab="cenarios">Cenários</button><button class="nav" data-tab="governanca">Governança</button><button class="nav hidden" data-tab="alcadas">Alçadas e Cadastros</button><div class="asideTitle">FERRAMENTAS</div><a id="adminLink" class="nav hidden" href="./importacao.html" style="display:block;text-decoration:none">↥ &nbsp; Atualização controlada (CSV)</a></aside><main class="content">
@@ -50,7 +56,7 @@
 <p><strong>3. Analise as rubricas.</strong> Filtre por <strong>Sem justificativa</strong> ou clique em <strong>Analisar próxima rubrica pendente</strong>. Explique necessidade, entregas, premissas de cálculo e, quando aplicável, uma alternativa. Salve cada análise para que o progresso seja registrado.</p>
 <p><strong>4. Confira a prontidão.</strong> Somente depois que todas as rubricas estiverem justificadas e pelo menos um RK estiver vinculado, o botão <strong>Submeter pacote</strong> ficará disponível na aba Governança. A aprovação cabe a outro responsável autorizado.</p>
 <p style="margin-bottom:0"><strong>Importante:</strong> os valores mensais vieram da Planilha Mestra 2027. Alterações financeiras devem seguir a atualização controlada pela administração, e não ser confundidas com o preenchimento das justificativas.</p>
-</div></details><div class="toolbar"><label>Centro de custo<select id="centers"></select></label><label>Buscar rubrica<input id="search" placeholder="Descrição ou código"></label><label>Classificação<select id="filter"><option value="all">Todas as rubricas</option><option value="revenue">Receitas</option><option value="expense">Despesas</option></select></label><label>Situação da análise<select id="analysisFilter"><option value="all">Todas</option><option value="pending">Sem justificativa</option><option value="done">Justificadas</option></select></label><button id="refresh" class="action secondary">Atualizar dados</button></div><div id="empty" class="note hidden">Pacote cadastrado, mas ainda sem rubricas importadas. Os valores não representam orçamento zero. <a id="emptyAdmin" href="./importacao.html" class="hidden">Importar dados</a></div><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card kpi"><small>Receita do pacote</small><strong id="revenue">—</strong></div><div class="card kpi"><small>Despesa do pacote</small><strong id="expense">—</strong></div><div class="card kpi"><small>Resultado do pacote</small><strong id="balance">—</strong></div></div><div class="card" id="strategyCard">
+</div></details><div class="toolbar"><label>Centro de custo<select id="centers"></select></label><label>Buscar rubrica<input id="search" placeholder="Descrição ou código"></label><label>Classificação<select id="filter"><option value="all">Todas as rubricas</option><option value="revenue">Receitas</option><option value="expense">Despesas</option></select></label><label>Situação da análise<select id="analysisFilter"><option value="all">Todas</option><option value="pending">Sem justificativa</option><option value="waived">Análise dispensada</option><option value="recheck">Reavaliar vinculadas</option><option value="done">Justificadas</option></select></label><button id="refresh" class="action secondary">Atualizar dados</button></div><div id="empty" class="note hidden">Pacote cadastrado, mas ainda sem rubricas importadas. Os valores não representam orçamento zero. <a id="emptyAdmin" href="./importacao.html" class="hidden">Importar dados</a></div><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card kpi"><small>Receita do pacote</small><strong id="revenue">—</strong></div><div class="card kpi"><small>Despesa do pacote</small><strong id="expense">—</strong></div><div class="card kpi"><small>Resultado do pacote</small><strong id="balance">—</strong></div></div><div class="card" id="strategyCard">
 <div class="sectionHead"><h2>Alinhamento estratégico do pacote</h2><span class="pill" id="strategyCount">0 vínculos</span></div>
 <p class="muted">Relacione este pacote aos objetivos estratégicos, resultados-chave (RK) e às metas da Matriz de Gestão do Portfólio 2027. Um pacote pode contribuir para várias metas. A vinculação não altera os valores financeiros nem multiplica custos.</p>
 <div id="strategySuggestion" class="strategy-summary hidden"><strong>Enquadramento sugerido para validação</strong><p id="strategySuggestionNote" class="muted"></p><p id="strategySuggestionDetails" class="muted"></p><button id="strategyLoadSuggestion" class="action secondary">Carregar sugestão para conferência</button><p class="muted" style="margin-bottom:0">Carregar não grava nada. Revise as seleções abaixo e clique em <strong>Salvar todos os vínculos do pacote</strong> para confirmá-las.</p></div><div id="strategySummary" class="strategy-summary" role="status">Carregando vínculos...</div>
@@ -71,7 +77,12 @@
 <h3>Projeção mensal</h3><div id="cbsPreview" class="tablewrap"></div>
 <div class="toolbar"><button id="cbsSave" type="button" class="action secondary" disabled>Salvar memória de cálculo</button><button id="cbsApply" type="button" class="action" disabled>Aplicar à rubrica de CBS</button></div>
 </details>
-<div class="card"><div class="sectionHead"><h2>Preparação do pacote para análise</h2><span class="pill" id="analysisProgress">0 de 0</span></div><p class="muted">Revise os valores mensais e salve a justificativa de cada rubrica antes de submeter o pacote.</p><div class="meter"><span id="analysisMeter" style="background:#158061"></span></div><p id="analysisSummary" class="muted" role="status">Aguardando seleção do pacote.</p><button id="nextPending" class="action secondary">Analisar próxima rubrica pendente</button></div><div class="card"><div class="sectionHead"><h2>Rubricas e justificativas</h2><span class="pill" id="lineCount">0 rubricas</span></div><div class="tablewrap"><table><thead><tr><th>Rubrica</th><th>Tipo</th><th class="num">Valor anual</th><th>Situação da análise</th><th>Ação</th></tr></thead><tbody id="lines"></tbody></table></div></div><div id="editor" class="card hidden"><h2>Justificativa e alternativas da rubrica</h2><p id="lineTitle" class="muted"></p><form id="editForm"><div id="compositionNote"></div><h3>Valores mensais da rubrica</h3><p class="muted">Ao salvar, os valores passam a compor a proposta do pacote no OBZ. A atualização da Planilha Mestra é feita à parte.</p><div id="months" class="monthly"></div><p id="rubricAnnualPreview" aria-live="polite"></p><p class="muted">Na análise OBZ, explique por que o recurso precisa existir em 2027, qual atividade ou entrega sustenta, como o valor foi estimado e o impacto de não disponibilizá-lo. Sempre que possível, relacione o gasto ao RK confirmado do pacote.</p><div id="reuseAnalysis"></div><label>Justificativa técnica e operacional<textarea id="justification" maxlength="4000" required placeholder="Necessidade do recurso, volume/critério de cálculo, entrega esperada, risco da não execução e relação com o objetivo/RK"></textarea></label><label>Alternativa proposta / impacto<textarea id="alternative" maxlength="4000" placeholder="Manter, renegociar, reduzir, compartilhar, substituir ou não executar; economia e impactos esperados"></textarea></label><button id="save" class="action">Salvar análise</button></form></div>
+<div class="card"><div class="sectionHead"><h2>Preparação do pacote para análise</h2><span class="pill" id="analysisProgress">0 de 0</span></div><p class="muted">Revise os valores mensais e salve a justificativa de cada rubrica antes de submeter o pacote.</p><div class="meter"><span id="analysisMeter" style="background:#158061"></span></div><p id="analysisSummary" class="muted" role="status">Aguardando seleção do pacote.</p><button id="nextPending" class="action secondary">Analisar próxima rubrica pendente</button></div><div class="card"><div class="sectionHead"><h2>Rubricas e justificativas</h2><span class="pill" id="lineCount">0 rubricas</span></div><div id="reviewLegend" class="toolbar" aria-label="Filtrar situação da análise">
+<button type="button" class="review-badge review-pending" data-review-filter="pending">Pendentes</button>
+<button type="button" class="review-badge review-done" data-review-filter="done">Concluídas</button>
+<button type="button" class="review-badge review-waived" data-review-filter="waived">Análise dispensada</button>
+<button type="button" class="review-badge review-recheck" data-review-filter="recheck">Reavaliar vinculadas</button>
+<button type="button" class="action secondary" data-review-filter="all">Todas</button></div><div class="tablewrap"><table><thead><tr><th>Rubrica</th><th>Tipo</th><th class="num">Valor anual</th><th>Situação da análise</th><th>Ação</th></tr></thead><tbody id="lines"></tbody></table></div></div><div id="editor" class="card hidden"><h2>Justificativa e alternativas da rubrica</h2><p id="lineTitle" class="muted"></p><form id="editForm"><label>Descrição da rubrica<input id="rubricDescription" maxlength="500" required></label><p id="reviewWarning" class="review-reason"></p><details><summary>Vínculos desta rubrica</summary><p class="muted">Marque as receitas e despesas que determinam este valor. Alterações nesses itens sinalizam esta rubrica para reavaliação.</p><div id="reviewDependencies" class="review-links"></div></details><div id="compositionNote"></div><h3>Valores mensais da rubrica</h3><p class="muted">Ao salvar, os valores passam a compor a proposta do pacote no OBZ. A atualização da Planilha Mestra é feita à parte.</p><div id="months" class="monthly"></div><p id="rubricAnnualPreview" aria-live="polite"></p><p class="muted">Na análise OBZ, explique por que o recurso precisa existir em 2027, qual atividade ou entrega sustenta, como o valor foi estimado e o impacto de não disponibilizá-lo. Sempre que possível, relacione o gasto ao RK confirmado do pacote.</p><div id="reuseAnalysis"></div><label>Justificativa técnica e operacional<textarea id="justification" maxlength="4000" required placeholder="Necessidade do recurso, volume/critério de cálculo, entrega esperada, risco da não execução e relação com o objetivo/RK"></textarea></label><label>Alternativa proposta / impacto<textarea id="alternative" maxlength="4000" placeholder="Manter, renegociar, reduzir, compartilhar, substituir ou não executar; economia e impactos esperados"></textarea></label><button id="save" class="action">Salvar análise</button></form></div>
 <div id="packageConclusionCard" class="card hidden"><div class="sectionHead"><h2>Conclusão do refinamento</h2><span id="refinementCount" class="pill">0 refinamentos</span></div>
 <label for="packageConclusion">Conclusão do gestor</label>
 <textarea id="packageConclusion" maxlength="6000" rows="5" placeholder="Descreva os principais ajustes, a economia estimada e as ideias que agregam valor ao pacote."></textarea>
@@ -228,7 +239,7 @@ $('strategyDiscard').onclick=()=>{if(!strategyDirty()||!confirm('Descartar os v�
 window.addEventListener('beforeunload',e=>{if(strategyDirty()&&!strategySaving){e.preventDefault();e.returnValue=''}});
 
 async function loadCenters(){const r=await db.from('obz_centers').select('id,name,status,manager_id').eq('fiscal_year',2027).order('name');if(r.error)return notice('Erro ao carregar pacotes: '+r.error.message,true);centers=r.data||[];for(const c of centers){if(aclDrafts.has(c.id)&&aclDrafts.get(c.id)===(c.manager_id||''))aclDrafts.delete(c.id)}if(profile.role==='admin')await loadManagerCandidates();if(profile.role==='admin')renderExecutiveCenterOptions();const select=$('centers');select.replaceChildren();for(const c of centers){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;select.append(o)}$('packageOverview').replaceChildren();for(const c of centers){const p=document.createElement('p');p.textContent=c.name+' · '+statusLabel(c.status);$('packageOverview').append(p)}if(profile.role==='admin'){renderAcl();await loadConsolidated();checkMasterSource(false)}if(!centers.length){$('empty').classList.remove('hidden');$('empty').textContent='Nenhum pacote atribuído a este usuário.';$('revenue').textContent='—';$('expense').textContent='—';$('balance').textContent='—';return}select.value=centers.some(c=>c.id===current?.id)?current.id:centers[0].id;await chooseCenter()}
-$('centers').onchange=async()=>{if(current&&$('centers').value!==current.id&&conclusionDirty()&&!confirm('Descartar a conclusão do gestor ainda não salva?')){$('centers').value=current.id;return}if(strategyDirty()&&$('centers').value!==strategyCenterId&&!confirm('Há vínculos estratégicos não salvos. Trocar de pacote e descartar as alterações?')){$('centers').value=strategyCenterId;return}if($('centers').value!==strategyCenterId)strategyReady=false;await chooseCenter()};$('search').oninput=renderLines;$('filter').onchange=renderLines;$('analysisFilter').onchange=renderLines;$('nextPending').onclick=()=>{const x=lines.find(l=>!String(l.justification||'').trim());if(x)editLine(x);else notice('Todas as rubricas deste pacote possuem justificativa técnica.');};
+$('centers').onchange=async()=>{if(current&&$('centers').value!==current.id&&conclusionDirty()&&!confirm('Descartar a conclusão do gestor ainda não salva?')){$('centers').value=current.id;return}if(strategyDirty()&&$('centers').value!==strategyCenterId&&!confirm('Há vínculos estratégicos não salvos. Trocar de pacote e descartar as alterações?')){$('centers').value=strategyCenterId;return}if($('centers').value!==strategyCenterId)strategyReady=false;await chooseCenter()};$('search').oninput=renderLines;$('filter').onchange=renderLines;$('analysisFilter').onchange=renderLines;$('nextPending').onclick=()=>{const x=lines.find(l=>!lineComplete(l));if(x)editLine(x);else notice('Todas as rubricas deste pacote possuem justificativa técnica.');};
 function statusLabel(s){return({draft:'Rascunho',submitted:'Submetido',in_review:'Em revisão',changes_requested:'Ajustes solicitados',approved:'Aprovado'})[s]||s}
 async function chooseCenter(){
 const previousId=current?.id;
@@ -241,9 +252,67 @@ refinementsReady=false;
 lines=[];
 if(!sameCenter){refinementRecords=[];cbsRecord=null;$('cbsProjection').open=false;$('cbsProjection').classList.add('hidden');strategyReady=false;$('packageConclusion').value=''}
 renderRefinements();renderReadiness();renderActions();
-const r=await db.from('obz_lines').select('id,description,category,months,justification,alternative,composition_note,source_key,updated_at').eq('center_id',id).order('description');if(current?.id!==id)return;if(r.error)return notice('Erro ao carregar rubricas: '+r.error.message,true);lines=r.data||[];const revenue=lines.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=lines.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('empty').classList.toggle('hidden',lines.length>0);for(const [k,v] of Object.entries({revenue,expense,balance:revenue-expense}))$(k).textContent=lines.length?br(v):'—';$('lineCount').textContent=lines.length+' rubricas';const reviewed=lines.filter(x=>String(x.justification||'').trim()).length;const pending=lines.length-reviewed;$('analysisProgress').textContent=reviewed+' de '+lines.length+' justificadas';$('analysisMeter').style.width=(lines.length?100*reviewed/lines.length:0)+'%';$('analysisSummary').textContent=pending?pending+' rubrica(s) ainda sem justificativa técnica.':'Todas as rubricas possuem justificativa técnica.';$('nextPending').disabled=!pending;$('status').textContent=statusLabel(current.status);renderLines();renderWorkflow();renderActions();await Promise.all([loadAudit(),loadStrategyForCenter(),loadRefinements(id,sameCenter)]);if(current?.id!==id)return;renderRefinements();renderReadiness();renderActions();notice(lines.length?'Pacote carregado.':'Pacote aguardando importação validada de rubricas.')}
-async function loadConsolidated(){if(!centers.length){$('liveSummary').classList.add('hidden');return}const [r,linkResult,proposalResult]=await Promise.all([db.from('obz_lines').select('center_id,category,months,source_key,justification').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_links').select('center_id,objective_code,kr_code,portfolio_key').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_proposals').select('center_id').in('center_id',centers.map(x=>x.id))]);if(r.error){$('liveSummary').classList.add('hidden');notice('Consolidação indisponível: '+r.error.message,true);return}const rows=r.data||[];dashboardRows=rows;renderExecutiveChart();const loaded=new Set(rows.map(x=>x.center_id)),strategicLinks=linkResult.error?[]:linkResult.data||[],strategicCenters=new Set(strategicLinks.map(x=>x.center_id));$('strategyExecutive').classList.toggle('hidden',!!linkResult.error);if(!linkResult.error){$('strategyCoverage').textContent=strategicCenters.size+' de '+centers.length+' pacotes vinculados';$('strategyCoverageDetail').textContent='Propostas preparadas: '+(proposalResult.error?'indisponível':(proposalResult.data||[]).length)+' de '+centers.length+' · Vínculos já confirmados: '+strategicCenters.size+' pacotes · Objetivos: '+strategicLinks.filter(x=>x.objective_code).length+' · RKs: '+strategicLinks.filter(x=>x.kr_code).length+' · Metas do portfólio: '+strategicLinks.filter(x=>x.portfolio_key).length;}const overview=$('packageOverview');overview.replaceChildren();for(const c of centers){const subset=rows.filter(x=>x.center_id===c.id),done=subset.filter(x=>String(x.justification||'').trim()).length,p=document.createElement('p');p.textContent=c.name+' · '+statusLabel(c.status)+' · '+done+'/'+subset.length+' justificadas · '+strategicLinks.filter(x=>x.center_id===c.id).length+' vínculos estratégicos';overview.append(p)}const revenue=rows.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=rows.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('liveSummary').classList.remove('hidden');$('loadedCount').textContent=loaded.size+' de '+centers.length+' pacotes com rubricas';$('liveRevenue').textContent=br(revenue);$('liveExpense').textContent=br(expense);$('liveBalance').textContent=br(revenue-expense);const diffRev=revenue-reference.revenue,diffExp=expense-reference.expense,diffResult=(revenue-expense)-(reference.revenue-reference.expense),v=$('consolidationVariance');v.classList.toggle('hidden',loaded.size!==centers.length);if(loaded.size===centers.length){const transfer=rows.filter(x=>x.source_key==='OBZ2027:CERTIFICACAO_DIGITAL:96').reduce((a,x)=>a+annual(x),0);const adjustedRevenue=revenue-transfer;v.textContent='Ponte de conciliação: receitas dos pacotes '+br(revenue)+' menos repasse interno da Certificação Digital (linha 96) '+br(transfer)+' = receita consolidada '+br(adjustedRevenue)+'. Diferença residual da receita: '+br(adjustedRevenue-reference.revenue)+'. Despesas: diferença de '+br(diffExp)+' entre a soma dos pacotes e o consolidado, cuja fórmula usa base histórica e ajustes tributários. Resultado dos centros difere em '+br(diffResult)+'. Nenhuma rubrica foi alterada.'}}
-function renderLines(){const tbody=$('lines');tbody.replaceChildren();const search=$('search').value.toLowerCase(),filter=$('filter').value,analysis=$('analysisFilter').value;for(const x of lines.filter(x=>(filter==='all'||x.category===filter)&&(x.description+' '+x.source_key).toLowerCase().includes(search)&&(analysis==='all'||(analysis==='done'===!!String(x.justification||'').trim())))){const tr=document.createElement('tr');for(const [value,isNumber] of [[x.description,false],[x.category==='revenue'?'Receita':'Despesa',false],[br(annual(x)),true],[String(x.justification||'').trim()?'Justificada':'Pendente',false]]){const td=document.createElement('td');td.textContent=value;if(isNumber)td.className='num';tr.append(td)}const td=document.createElement('td'),b=document.createElement('button');b.className='action secondary';b.textContent='Analisar';b.onclick=()=>editLine(x);const actions=document.createElement('div');actions.className='rubric-actions';actions.append(b,rubricNoteButton(x));td.append(actions);tr.append(td);tbody.append(tr)}if(!tbody.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Nenhuma rubrica encontrada.';tr.append(td);tbody.append(tr)}}
+const r=await db.from('obz_lines').select('id,description,category,months,justification,alternative,composition_note,source_key,updated_at,analysis_waived,review_sources,depends_on').eq('center_id',id).order('description');if(current?.id!==id)return;if(r.error)return notice('Erro ao carregar rubricas: '+r.error.message,true);lines=r.data||[];const revenue=lines.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=lines.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('empty').classList.toggle('hidden',lines.length>0);for(const [k,v] of Object.entries({revenue,expense,balance:revenue-expense}))$(k).textContent=lines.length?br(v):'—';$('lineCount').textContent=lines.length+' rubricas';const reviewed=lines.filter(x=>lineComplete(x)).length;const pending=lines.length-reviewed;$('analysisProgress').textContent=reviewed+' de '+lines.length+' concluídas';$('analysisMeter').style.width=(lines.length?100*reviewed/lines.length:0)+'%';$('analysisSummary').textContent=pending?pending+' rubrica(s) pendente(s) de análise ou reavaliação.':'Todas as rubricas estão analisadas ou dispensadas.';$('nextPending').disabled=!pending;$('status').textContent=statusLabel(current.status);renderLines();renderWorkflow();renderActions();await Promise.all([loadAudit(),loadStrategyForCenter(),loadRefinements(id,sameCenter)]);if(current?.id!==id)return;renderRefinements();renderReadiness();renderActions();notice(lines.length?'Pacote carregado.':'Pacote aguardando importação validada de rubricas.')}
+async function loadConsolidated(){if(!centers.length){$('liveSummary').classList.add('hidden');return}const [r,linkResult,proposalResult]=await Promise.all([db.from('obz_lines').select('center_id,category,months,source_key,justification,analysis_waived,review_sources').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_links').select('center_id,objective_code,kr_code,portfolio_key').in('center_id',centers.map(x=>x.id)),db.from('obz_center_strategy_proposals').select('center_id').in('center_id',centers.map(x=>x.id))]);if(r.error){$('liveSummary').classList.add('hidden');notice('Consolidação indisponível: '+r.error.message,true);return}const rows=r.data||[];dashboardRows=rows;renderExecutiveChart();const loaded=new Set(rows.map(x=>x.center_id)),strategicLinks=linkResult.error?[]:linkResult.data||[],strategicCenters=new Set(strategicLinks.map(x=>x.center_id));$('strategyExecutive').classList.toggle('hidden',!!linkResult.error);if(!linkResult.error){$('strategyCoverage').textContent=strategicCenters.size+' de '+centers.length+' pacotes vinculados';$('strategyCoverageDetail').textContent='Propostas preparadas: '+(proposalResult.error?'indisponível':(proposalResult.data||[]).length)+' de '+centers.length+' · Vínculos já confirmados: '+strategicCenters.size+' pacotes · Objetivos: '+strategicLinks.filter(x=>x.objective_code).length+' · RKs: '+strategicLinks.filter(x=>x.kr_code).length+' · Metas do portfólio: '+strategicLinks.filter(x=>x.portfolio_key).length;}const overview=$('packageOverview');overview.replaceChildren();for(const c of centers){const subset=rows.filter(x=>x.center_id===c.id),done=subset.filter(x=>lineComplete(x)).length,p=document.createElement('p');p.textContent=c.name+' · '+statusLabel(c.status)+' · '+done+'/'+subset.length+' justificadas · '+strategicLinks.filter(x=>x.center_id===c.id).length+' vínculos estratégicos';overview.append(p)}const revenue=rows.filter(x=>x.category==='revenue').reduce((a,x)=>a+annual(x),0),expense=rows.filter(x=>x.category==='expense').reduce((a,x)=>a+annual(x),0);$('liveSummary').classList.remove('hidden');$('loadedCount').textContent=loaded.size+' de '+centers.length+' pacotes com rubricas';$('liveRevenue').textContent=br(revenue);$('liveExpense').textContent=br(expense);$('liveBalance').textContent=br(revenue-expense);const diffRev=revenue-reference.revenue,diffExp=expense-reference.expense,diffResult=(revenue-expense)-(reference.revenue-reference.expense),v=$('consolidationVariance');v.classList.toggle('hidden',loaded.size!==centers.length);if(loaded.size===centers.length){const transfer=rows.filter(x=>x.source_key==='OBZ2027:CERTIFICACAO_DIGITAL:96').reduce((a,x)=>a+annual(x),0);const adjustedRevenue=revenue-transfer;v.textContent='Ponte de conciliação: receitas dos pacotes '+br(revenue)+' menos repasse interno da Certificação Digital (linha 96) '+br(transfer)+' = receita consolidada '+br(adjustedRevenue)+'. Diferença residual da receita: '+br(adjustedRevenue-reference.revenue)+'. Despesas: diferença de '+br(diffExp)+' entre a soma dos pacotes e o consolidado, cuja fórmula usa base histórica e ajustes tributários. Resultado dos centros difere em '+br(diffResult)+'. Nenhuma rubrica foi alterada.'}}
+document.querySelectorAll('[data-review-filter]').forEach(button=>button.onclick=()=>{$('analysisFilter').value=button.dataset.reviewFilter;renderLines()});
+function lineState(line){
+ if(Object.keys(line.review_sources||{}).length)return 'recheck';
+ if(line.analysis_waived)return 'waived';
+ return line.justification?.trim()?'done':'pending';
+}
+function lineComplete(line){return ['done','waived'].includes(lineState(line))}
+function stateText(state){return {pending:'Pendente',done:'Analisada',waived:'Análise dispensada',recheck:'Reavaliar rubrica vinculada'}[state]}
+function renderLines(){
+ const host=$('lines');host.replaceChildren();
+ for(const line of lines){
+  const state=lineState(line);
+  if($('filter').value!=='all'&&$('filter').value!==line.category)continue;
+  if(!(line.description+' '+line.source_key).toLowerCase().includes($('search').value.toLowerCase()))continue;
+  const selected=$('analysisFilter').value;
+  if(selected!=='all'&&(selected==='done'?!lineComplete(line):selected==='pending'?lineComplete(line):state!==selected))continue;
+  const row=document.createElement('tr');
+  if(state==='recheck')row.className='needs-review';
+  for(const value of [line.description,line.category==='revenue'?'Receita':'Despesa',br(annual(line))]){
+   const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+  }
+  const status=document.createElement('td'),badge=document.createElement('span');
+  badge.className='review-badge review-'+state;
+  if(state==='waived'){
+   const link=document.createElement('button');link.type='button';link.className='review-link';
+   link.textContent=stateText(state);link.onclick=()=>editLine(line);badge.append(link);
+  }else badge.textContent=stateText(state);
+  status.append(badge);
+  if(state==='recheck'){
+   const reason=document.createElement('small');reason.className='review-reason';
+   reason.textContent='Alteração em '+Object.values(line.review_sources).join(', ');
+   status.append(reason);
+  }
+  row.append(status);
+  const cell=document.createElement('td'),actions=document.createElement('div');actions.className='rubric-actions';
+  const edit=document.createElement('button');edit.className='action secondary';
+  edit.textContent=state==='recheck'?'Reavaliar':'Analisar';edit.onclick=()=>editLine(line);
+  actions.append(edit,rubricNoteButton(line));
+  if(canRefine()){
+   const waive=document.createElement('button');waive.className='action secondary';
+   waive.textContent=line.analysis_waived?'Retomar análise':'Dispensar análise';
+   waive.onclick=()=>setLineWaived(line,!line.analysis_waived);
+   actions.append(waive);
+  }
+  cell.append(actions);row.append(cell);host.append(row);
+ }
+ if(!host.children.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=5;cell.textContent='Nenhuma rubrica nesta situação.';row.append(cell);host.append(row)}
+}
+async function setLineWaived(line,waived){
+ if(!confirm(waived?'Dispensar a análise desta rubrica e registrar esta decisão no histórico?':'Retomar a análise desta rubrica?'))return;
+ const id=current.id;
+ const result=await db.rpc('obz_save_line_review',{
+  p_center:id,p_line:line.id,p_description:line.description,p_months:line.months,
+  p_justification:line.justification||'',p_alternative:line.alternative||'',
+  p_waived:waived,p_dependencies:line.depends_on||[],p_previous_updated_at:line.updated_at
+ });
+ if(result.error)return notice(result.error.message,true);
+ if(current?.id===id)await chooseCenter();
+}
 async function checkMasterSource(force=false){
  if(!db||profile?.role!=='admin'||masterChecking)return;
  if(!force&&Date.now()-masterLastAttempt<10*60*1000)return;
@@ -429,6 +498,16 @@ function editLine(rubric){
  const editable=canEditRubric();
  $('editor').classList.remove('hidden');
  $('lineTitle').textContent=rubric.description;
+ $('rubricDescription').value=rubric.description;
+ $('rubricDescription').readOnly=!editable;
+ $('justification').required=!rubric.analysis_waived;
+ $('reviewWarning').textContent=Object.keys(rubric.review_sources||{}).length?'Reavaliar por alteração em '+Object.values(rubric.review_sources).join(', '):rubric.analysis_waived?'Análise dispensada. A decisão está registrada no histórico.':'';
+ const links=$('reviewDependencies');links.replaceChildren();
+ for(const source of lines.filter(item=>item.id!==rubric.id)){
+  const label=document.createElement('label'),box=document.createElement('input');
+  box.type='checkbox';box.value=source.id;box.checked=(rubric.depends_on||[]).includes(source.id);box.disabled=!editable;
+  label.append(box,document.createTextNode(source.description));links.append(label);
+ }
  $('justification').value=rubric.justification||'';
  $('alternative').value=rubric.alternative||'';
  $('justification').readOnly=!editable;
@@ -475,8 +554,10 @@ $('editForm').onsubmit=async event=>{
  pendingRubricSaves.add(rubric.id);
  $('save').disabled=true;
  try{
-  const result=await db.rpc('obz_save_rubric_analysis',{
-   p_center:centerId,p_line:rubric.id,p_months:values,
+  const result=await db.rpc('obz_save_line_review',{
+   p_center:centerId,p_line:rubric.id,p_months:values,p_description:$('rubricDescription').value,
+   p_waived:rubric.analysis_waived||false,
+   p_dependencies:[...$('reviewDependencies').querySelectorAll('input:checked')].map(box=>box.value),
    p_justification:$('justification').value,p_alternative:$('alternative').value,
    p_previous_updated_at:rubric.updated_at
   });
@@ -494,14 +575,14 @@ $('editForm').onsubmit=async event=>{
 };
 function renderWorkflow(){const host=$('workflow');host.replaceChildren();const statuses=['draft','submitted','in_review','changes_requested','approved'];for(const s of statuses){const el=document.createElement('span');el.className='step'+(s===current.status?' active':'');el.textContent=statusLabel(s);host.append(el)}}
 function readinessState(){
- const missing=lines.filter(l=>!String(l.justification||'').trim()).length;
+ const missing=lines.filter(l=>!lineComplete(l)).length;
  const hasRefinement=refinementCurrent()&&conclusionText()===latestRefinement()?.new_value.conclusion;
  return {hasLines:lines.length>0,missing,hasRefinement,hasRk:strategyReady&&strategySaved.krs.size>0,ready:lines.length>0&&missing===0&&strategyReady&&strategySaved.krs.size>0&&hasRefinement}
 }
 function renderReadiness(){
  const d=readinessState();
  const messages=[(d.hasLines?'✓ ':'○ ')+lines.length+' rubrica(s) financeiras cadastradas',
- (d.missing===0&&d.hasLines?'✓ ':'○ ')+(lines.length-d.missing)+' de '+lines.length+' rubricas com justificativa técnica',
+ (d.missing===0&&d.hasLines?'✓ ':'○ ')+(lines.length-d.missing)+' de '+lines.length+' rubricas concluídas ou dispensadas',
  (d.hasRk?'✓ ':'○ ')+strategySaved.krs.size+' resultado(s)-chave confirmado(s) no pacote'];
  if(allRubricsReviewed())messages.push((d.hasRefinement?'✓ ':'○ ')+'Conclusão do refinamento registrada para a versão atual');
  $('readinessSummary').textContent=messages.join('  |  ')+(d.ready?' — Pronto para submissão.':' — Existem pendências antes da submissão.')
@@ -562,13 +643,13 @@ let refinementRecords=[], refinementCycle=0, submittedRefinement=null;
 let refinementsReady=false, refinementSaving=false;
 const latestRefinement=()=>refinementRecords.at(-1);
 const canRefine=()=>current?.manager_id===profile?.id&&['draft','changes_requested'].includes(current?.status);
-const allRubricsReviewed=()=>lines.length>0&&lines.every(line=>Boolean(line.justification?.trim()));
+const allRubricsReviewed=()=>lines.length>0&&lines.every(line=>lineComplete(line));
 const conclusionText=()=>$('packageConclusion').value.trim();
 const conclusionDirty=()=>canRefine()&&conclusionText()!==(latestRefinement()?.new_value.conclusion||'');
 window.addEventListener('beforeunload',event=>{
  if(conclusionDirty()&&!refinementSaving){event.preventDefault();event.returnValue=''}
 });
-const rubricFields=['description','category','months','justification','alternative','composition_note','source_key'];
+const rubricFields=['description','category','months','justification','alternative','composition_note','source_key','analysis_waived','review_sources','depends_on'];
 
 function rubricChanged(before,after){
  return !before||!after||rubricFields.some(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null));
@@ -761,11 +842,13 @@ function buildRubricTable(doc,rubrics){
  for(const title of ['Rubrica','Valor anual','Justificativa, impacto e composição'])head.append(roundElement(doc,'th',title));
  for(const line of rubrics){
   const row=body.insertRow();
-  row.insertCell().append(roundElement(doc,'strong',line.description),
+  row.insertCell().append(roundElement(doc,'strong',line.description),roundElement(doc,'small',stateText(lineState(line))),
    roundElement(doc,'small',line.category==='revenue'?'Receita':'Despesa'),
    roundElement(doc,'p',months.map((month,i)=>month+' '+(line.months?.[i]==null?'—':br(line.months[i]))).join(' · ')));
   row.insertCell().textContent=br(annual(line));
   const detail=row.insertCell();
+  const sources=(line.depends_on||[]).map(id=>rubrics.find(item=>item.id===id)?.description).filter(Boolean);
+  if(sources.length)detail.append(roundElement(doc,'p','Vinculada a · '+sources.join(', ')));
   for(const [label,value] of [['Justificativa',line.justification],['Alternativa / impacto',line.alternative],['Composição',line.composition_note]]){
    if(value?.trim())detail.append(roundElement(doc,'p',label+' · '+value,'refinement-text'));
   }
@@ -949,3 +1032,4 @@ function renderCbs(){
 
 boot();
 </script></body></html>
+
