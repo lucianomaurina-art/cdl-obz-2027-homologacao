@@ -299,7 +299,7 @@ function renderLines(){
   const edit=document.createElement('button');edit.className='action secondary';
   edit.textContent=state==='recheck'?'Reavaliar':'Analisar';edit.onclick=()=>editLine(line);
   actions.append(edit,rubricNoteButton(line));
-  if(canRefine()){
+  if(['draft','changes_requested'].includes(current?.status)&&(profile?.role==='admin'||canRefine())){
    const waive=document.createElement('button');waive.className='action secondary';
    waive.textContent=line.analysis_waived?'Retomar análise':'Dispensar análise';
    waive.onclick=()=>setLineWaived(line,!line.analysis_waived);
