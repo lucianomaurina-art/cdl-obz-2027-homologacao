@@ -530,6 +530,7 @@ function canEditRubric(){
 
 function editLine(rubric){
  if(!tab('pacotes'))return;
+ if(editing?.id!==rubric.id||$('editor').classList.contains('hidden'))delete $('editForm').dataset.assistantToken;
  editing=rubric;
  const editable=canEditRubric();
  $('editor').classList.remove('hidden');
@@ -615,7 +616,7 @@ $('editForm').onsubmit=async event=>{
   if(result.error)throw result.error;
   if(current?.id===centerId){
    await chooseCenter();
-   notice('Análise e valores mensais salvos no pacote.');
+   notice('Análise e valores mensais salvos no pacote.');delete $('editForm').dataset.assistantToken;window.dispatchEvent(new CustomEvent('cdl-assistant-saved',{detail:{module:'obz'}}));
   }
  }catch(error){
   notice('Não foi possível salvar: '+error.message,true);
@@ -1168,7 +1169,7 @@ function openCalculation(rubric){
 }
 
 boot();
-</script><script src="assistant-adapter.js?v=20261228-1"></script><script type="module" src="https://lucianomaurina-art.github.io/portal-demandas-cdl/assistant/widget.js?v=20261228-1"></script></body></html>
+</script><script src="https://lucianomaurina-art.github.io/portal-demandas-cdl/assistant/forms.js?v=20261228-2"></script><script src="assistant-adapter.js?v=20261228-2"></script><script type="module" src="https://lucianomaurina-art.github.io/portal-demandas-cdl/assistant/widget.js?v=20261228-2"></script></body></html>
 
 
 
